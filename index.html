@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JKP PARKING SERVIS | ČETVRTAK | IMSTUDIO.RS</title>
+    
+    <!-- FontAwesome Ikonice -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            background: #0a0f1e;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============ INTRO ANIMACIJA ============ */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        #intro-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-stadium {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: url('https://images.unsplash.com/photo-1577223625816-7546f13df25d?w=1920&q=80') center/cover no-repeat;
+            animation: zoomIn 5s ease-out forwards;
+        }
+
+        .intro-overlay-dark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+        }
+
+        @keyframes zoomIn {
+            0% { transform: scale(1.3); filter: brightness(0.5); }
+            50% { transform: scale(1.1); filter: brightness(0.8); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .intro-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .intro-ball {
+            font-size: 5em;
+            animation: ballKick 1.5s ease-out forwards;
+            filter: drop-shadow(0 0 30px rgba(255,215,0,0.8));
+        }
+
+        @keyframes ballKick {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            30% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            60% { transform: scale(0.9) rotate(360deg); }
+            80% { transform: scale(1.1) rotate(540deg); }
+            100% { transform: scale(1) rotate(720deg); opacity: 1; }
+        }
+
+        .intro-text {
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 40px rgba(255,215,0,0.8);
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+            opacity: 0;
+            letter-spacing: 3px;
+        }
+
+        .intro-loading {
+            margin-top: 30px;
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        .intro-loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffaa00);
+            border-radius: 10px;
+            animation: loadingBar 4.5s ease-out forwards;
+        }
+
+        @keyframes loadingBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============ GLAVNA APLIKACIJA ============ */
+        #main-app {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #main-app.show {
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 15px;
+            flex: 1;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* STADION POZADINA */
+        body.app-ready {
+            background: 
+                linear-gradient(rgba(10, 15, 30, 0.85), rgba(10, 15, 30, 0.9)),
+                url('https://images.unsplash.com/photo-1577223625816-7546f13df25d?w=1920&q=80') center/cover no-repeat fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* REFLEKTORI */
+        .reflektori {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 20% 0%, rgba(255,215,0,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 0%, rgba(255,215,0,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%);
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding: 15px 15px 20px;
+            background: linear-gradient(180deg, rgba(20, 30, 48, 0.95) 0%, rgba(10, 15, 30, 0.9) 100%);
+            border-bottom: 3px solid #ffd700;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 3px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            color: #000;
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+            position: relative;
+            animation: logoGlow 2s ease-in-out infinite;
+        }
+
+        .logo-icon .fa-crown {
+            position: absolute;
+            top: -10px;
+            font-size: 0.6em;
+            color: #ffd700;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,215,0,0.5); }
+            50% { box-shadow: 0 0 35px rgba(255,215,0,0.8); }
+        }
+
+        .uvodni-tekst {
+            font-size: 1.3em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 0 25px rgba(255,215,0,0.6);
+            margin-bottom: 5px;
+            animation: pulsiraj 2s ease-in-out infinite;
+        }
+
+        @keyframes pulsiraj {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 1; text-shadow: 0 0 35px rgba(255,215,0,0.9); }
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(180deg, #ffd700 0%, #ffaa00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 3px;
+        }
+
+        .header .subtitle {
+            color: #aab;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        .week-badge {
+            background: #ffd700;
+            color: #000;
+            padding: 6px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.9em;
+            display: inline-block;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+        }
+
+        /* GLAVNI SEMAFOR */
+        .scoreboard {
+            background: rgba(20, 25, 40, 0.85);
+            border-radius: 18px;
+            padding: 20px 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,215,0,0.3);
+            margin-bottom: 20px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .matchup {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+
+        .team {
+            flex: 1;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .team-name {
+            font-size: 1.5em;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .team.home .team-name {
+            color: #2196F3;
+            text-shadow: 0 0 15px rgba(33,150,243,0.5);
+        }
+        .team.away .team-name {
+            color: #f44336;
+            text-shadow: 0 0 15px rgba(244,67,54,0.5);
+        }
+
+        .team-points {
+            font-size: 2.8em;
+            font-weight: 900;
+            color: #ffd700;
+            line-height: 1.2;
+            text-shadow: 0 0 15px rgba(255,215,0,0.4);
+        }
+
+        .vs-divider {
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255,215,0,0.5);
+            flex-shrink: 0;
+        }
+
+        .result-badge {
+            background: rgba(0,0,0,0.4);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-top: 3px;
+            display: inline-block;
+        }
+
+        /* KONTROLE */
+        .controls {
+            background: rgba(20, 25, 40, 0.8);
+            border-radius: 18px;
+            padding: 18px 12px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85em;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .btn i { font-size: 1em; }
+
+        .btn-home { background: linear-gradient(135deg, #42a5f5, #1565c0); color: #fff; }
+        .btn-away { background: linear-gradient(135deg, #ef5350, #b71c1c); color: #fff; }
+        .btn-draw { background: linear-gradient(135deg, #ff9800, #e65100); color: #fff; }
+        .btn-reset { background: linear-gradient(135deg, #78909c, #37474f); color: #fff; }
+        
+        .btn-undo {
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            color: #000;
+            flex: 0.5;
+            min-width: auto;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            filter: brightness(1.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            filter: none;
+        }
+
+        .btn small { font-size: 0.75em; opacity: 0.9; }
+
+        /* TABELA IGRAČA */
+        .players-section {
+            background: rgba(20, 25, 40, 0.85);
+            border-radius: 18px;
+            padding: 18px 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,215,0,0.3);
+            margin-bottom: 15px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .players-section h2 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .player-team {
+            background: rgba(0,0,0,0.35);
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .player-team h3 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1em;
+            letter-spacing: 1px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid;
+        }
+
+        .player-team.plavi h3 { color: #2196F3; border-bottom-color: #2196F3; }
+        .player-team.crveni h3 { color: #f44336; border-bottom-color: #f44336; }
+
+        .player-list { list-style: none; min-height: 35px; }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 20px;
+            border-left: 3px solid #ffd700;
+            transition: all 0.2s;
+        }
+
+        .player-name { font-weight: 600; font-size: 0.85em; flex: 1; }
+
+        .player-actions { display: flex; align-items: center; gap: 2px; }
+
+        .player-points {
+            background: #ffd700;
+            color: #000;
+            padding: 2px 10px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.8em;
+            min-width: 45px;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 4px 6px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .icon-btn.minus { color: #ff9800; }
+        .icon-btn.plus { color: #4caf50; }
+        .icon-btn.delete { color: #f44336; }
+
+        .icon-btn:active { transform: scale(1.3); }
+
+        .add-player-form { display: flex; gap: 6px; margin-top: 8px; }
+
+        .add-player-form input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            font-size: 0.85em;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .add-player-form input:focus { border-color: #ffd700; }
+        .add-player-form input::placeholder { color: #777; }
+
+        .add-player-form button {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            background: #ffd700;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8em;
+        }
+
+        .add-player-form button:active { transform: scale(0.95); background: #ffcc00; }
+
+        .team-total {
+            text-align: center;
+            margin-top: 8px;
+            font-weight: 700;
+            color: #ffd700;
+            font-size: 0.9em;
+        }
+
+        .history-title {
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 1em;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+            padding-right: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-list::-webkit-scrollbar { width: 3px; }
+        .history-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        .history-list::-webkit-scrollbar-thumb { background: #ffd700; border-radius: 10px; }
+
+        .history-item {
+            background: rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+            padding: 8px 15px;
+            border-radius: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            font-size: 0.85em;
+            border-left: 3px solid #ffd700;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 18px 15px;
+            margin-top: auto;
+            color: #aab;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 18px 18px 0 0;
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-logo {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            color: #000;
+            box-shadow: 0 0 12px rgba(255,215,0,0.4);
+            text-decoration: none;
+        }
+
+        .footer-text {
+            font-size: 0.9em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-text .dizajn { color: #ffd700; font-weight: 700; }
+
+        .footer-instagram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .footer-instagram-link i { font-size: 1.1em; color: #E1306C; }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-links a:active {
+            color: #ffd700;
+            background: rgba(255,215,0,0.1);
+        }
+
+        .footer-copyright {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 5px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .footer-copyright .studio-name { color: #ffd700; font-weight: 700; }
+
+        .empty-message {
+            text-align: center;
+            color: #555;
+            font-style: italic;
+            padding: 10px;
+            font-size: 0.8em;
+        }
+
+        /* ============ CUSTOM MODAL ============ */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .custom-modal-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .custom-modal-content {
+            background: linear-gradient(180deg, rgba(20, 30, 48, 0.95) 0%, rgba(10, 15, 30, 0.95) 100%);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 25px 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+            transform: scale(1);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .custom-modal-overlay.hide .custom-modal-content {
+            transform: scale(0.8);
+        }
+
+        .custom-modal-title {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .custom-modal-text {
+            color: #fff;
+            margin-bottom: 25px;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+
+        .custom-modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* MOBILNA OPTIMIZACIJA */
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            .matchup { gap: 5px; }
+            .team-name { font-size: 1.1em; }
+            .team-points { font-size: 2.2em; }
+            .vs-divider { font-size: 1.3em; }
+            .btn { padding: 10px 12px; font-size: 0.75em; min-width: 100px; }
+            .players-grid { grid-template-columns: 1fr; gap: 10px; }
+            .header h1 { font-size: 1.4em; }
+            .uvodni-tekst { font-size: 1.1em; }
+            .logo-icon { width: 38px; height: 38px; font-size: 1.1em; }
+        }
+
+        @media (max-width: 360px) {
+            .matchup { gap: 3px; }
+            .team-name { font-size: 0.9em; }
+            .team-points { font-size: 1.8em; }
+            .btn { padding: 8px 10px; font-size: 0.7em; min-width: 80px; letter-spacing: 0; }
+            .result-badge { font-size: 0.65em; padding: 3px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- INTRO OVERLAY -->
+    <div id="intro-overlay">
+        <div class="intro-stadium"></div>
+        <div class="intro-overlay-dark"></div>
+        <div class="intro-content">
+            <div class="intro-ball">⚽</div>
+            <div class="intro-text">JKP PARKING SERVIS</div>
+            <div class="intro-loading">
+                <div class="intro-loading-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLAVNA APLIKACIJA -->
+    <div id="main-app">
+        <!-- Reflektori efekat -->
+        <div class="reflektori"></div>
+
+        <div class="container">
+            <!-- HEADER -->
+            <div class="header">
+                <div class="logo-wrapper">
+                    <div class="logo-icon">
+                        <i class="fas fa-crown"></i>
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                </div>
+                <div class="uvodni-tekst"><i class="far fa-futbol"></i> ČETVRTAK <i class="far fa-futbol"></i></div>
+                <h1>JKP PARKING SERVIS</h1>
+                <div class="subtitle">PRAĆENJE UŽIVO</div>
+                <div class="week-badge" id="weekDisplay"><i class="far fa-calendar-alt"></i> KOLO 1</div>
+            </div>
+
+            <!-- GLAVNI SEMAFOR - BODOVI -->
+            <div class="scoreboard">
+                <div class="matchup">
+                    <div class="team home">
+                        <div class="team-name">PLAVI</div>
+                        <div class="team-points" id="teamHomePoints">0</div>
+                        <div class="result-badge">BODOVA</div>
+                    </div>
+                    <div class="vs-divider">VS</div>
+                    <div class="team away">
+                        <div class="team-name">CRVENI</div>
+                        <div class="team-points" id="teamAwayPoints">0</div>
+                        <div class="result-badge">BODOVA</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px; font-weight: 600; color: #aab; font-size: 0.9em;" id="lastResult">
+                    <i class="fas fa-info-circle"></i> Spremni za početak!
+                </div>
+            </div>
+
+            <!-- KONTROLE -->
+            <div class="controls">
+                <div class="btn-group">
+                    <button class="btn btn-home" onclick="addWin('home')">
+                        <i class="fas fa-trophy"></i> PLAVI<br><small>+3 boda</small>
+                    </button>
+                    <button class="btn btn-away" onclick="addWin('away')">
+                        <i class="fas fa-trophy"></i> CRVENI<br><small>+3 boda</small>
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-draw" onclick="addDraw()">
+                        <i class="fas fa-handshake"></i> NEREŠENO<br><small>+1 bod</small>
+                    </button>
+                    <button class="btn btn-undo" onclick="undoLast()" id="btnUndo" disabled>
+                        <i class="fas fa-undo"></i> PONIŠTI
+                    </button>
+                    <button class="btn btn-reset" onclick="resetAll()">
+                        <i class="fas fa-redo-alt"></i> RESET
+                    </button>
+                </div>
+                
+                <div class="history-title"><i class="fas fa-list"></i> ISTORIJA KOLA</div>
+                <ul class="history-list" id="historyList">
+                    <li class="history-item" style="opacity: 0.6;"><i class="fas fa-inbox"></i> Još nema odigranih kola</li>
+                </ul>
+            </div>
+
+            <!-- TABELA IGRAČA - GOLOVI -->
+            <div class="players-section">
+                <h2><i class="fas fa-users"></i> TABELA IGRAČA - GOLOVI</h2>
+                <div class="players-grid">
+                    <!-- PLAVI TIM -->
+                    <div class="player-team plavi">
+                        <h3><i class="fas fa-shield-alt"></i> PLAVI</h3>
+                        <ul class="player-list" id="plaviPlayerList">
+                            <li class="empty-message">Nema dodatih igrača</li>
+                        </ul>
+                        <form class="add-player-form" onsubmit="addPlayer(event, 'plavi')">
+                            <input type="text" id="plaviPlayerInput" placeholder="Ime igrača..." autocomplete="off">
+                            <button type="submit"><i class="fas fa-plus"></i> Dodaj</button>
+                        </form>
+                        <div class="team-total" id="plaviTotal"><i class="fas fa-futbol"></i> Ukupno: 0 golova</div>
+                    </div>
+
+                    <!-- CRVENI TIM -->
+                    <div class="player-team crveni">
+                        <h3><i class="fas fa-shield-alt"></i> CRVENI</h3>
+                        <ul class="player-list" id="crveniPlayerList">
+                            <li class="empty-message">Nema dodatih igrača</li>
+                        </ul>
+                        <form class="add-player-form" onsubmit="addPlayer(event, 'crveni')">
+                            <input type="text" id="crveniPlayerInput" placeholder="Ime igrača..." autocomplete="off">
+                            <button type="submit"><i class="fas fa-plus"></i> Dodaj</button>
+                        </form>
+                        <div class="team-total" id="crveniTotal"><i class="fas fa-futbol"></i> Ukupno: 0 golova</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-main">
+                    <a href="https://www.instagram.com/im.studio.rs/" target="_blank" class="footer-logo" title="IM.STUDIO.RS - Instagram">
+                        <i class="fas fa-futbol"></i>
+                    </a>
+                    <span class="footer-text">
+                        <span class="dizajn">Dizajn:</span> 
+                        <a href="https://www.instagram.com/im.studio.rs/" target="_blank" class="footer-instagram-link">
+                            IMSTUDIO <i class="fab fa-instagram"></i>
+                        </a>
+                        |
+                        <a href="https://im-studio-rs.netlify.app/" target="_blank" class="footer-instagram-link" style="color: #ffd700;">
+                            <i class="fas fa-globe"></i> IMSTUDIO.RS
+                        </a>
+                    </span>
+                </div>
+                <div class="footer-links">
+                    <a href="https://www.instagram.com/im.studio.rs/" target="_blank">
+                        <i class="fab fa-instagram"></i> @im.studio.rs
+                    </a>
+                    <a href="https://im-studio-rs.netlify.app/" target="_blank">
+                        <i class="fas fa-globe"></i> IMSTUDIO.RS Sajt
+                    </a>
+                </div>
+                <div class="footer-copyright">
+                    2026 JKP PARKING SERVIS • <span class="studio-name">IMSTUDIO</span> SVA PRAVA ZADRŽAVA
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM MODAL (ZAMENA ZA ALERT/CONFIRM) -->
+    <div id="customModal" class="custom-modal-overlay hide">
+        <div class="custom-modal-content">
+            <div class="custom-modal-title" id="modalTitle"><i class="fas fa-exclamation-circle"></i> Obaveštenje</div>
+            <div class="custom-modal-text" id="modalText">Poruka...</div>
+            <div class="custom-modal-buttons">
+                <button id="btnModalCancel" class="btn btn-reset" style="display:none;">Otkaži</button>
+                <button id="btnModalConfirm" class="btn btn-home">U redu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ INTRO ANIMACIJA ============
+        window.addEventListener('DOMContentLoaded', () => {
+            const introOverlay = document.getElementById('intro-overlay');
+            const mainApp = document.getElementById('main-app');
+            
+            // Nakon 5 sekundi sakrij intro i prikaži app
+            setTimeout(() => {
+                introOverlay.classList.add('hide');
+                mainApp.classList.add('show');
+                document.body.classList.add('app-ready');
+                
+                // Ukloni intro iz DOM-a nakon tranzicije
+                setTimeout(() => {
+                    introOverlay.remove();
+                }, 1200);
+            }, 5000);
+        });
+
+        // ============ PODACI ============
+        let homePoints = 0;
+        let awayPoints = 0;
+        let weekNumber = 1;
+        let history = [];
+        let plaviPlayers = [];
+        let crveniPlayers = [];
+        let lastAction = null;
+
+        // DOM elementi
+        const homePointsEl = document.getElementById('teamHomePoints');
+        const awayPointsEl = document.getElementById('teamAwayPoints');
+        const weekDisplay = document.getElementById('weekDisplay');
+        const lastResult = document.getElementById('lastResult');
+        const historyList = document.getElementById('historyList');
+        const btnUndo = document.getElementById('btnUndo');
+
+        // Custom Modal Elementi
+        const modalOverlay = document.getElementById('customModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const btnModalCancel = document.getElementById('btnModalCancel');
+        const btnModalConfirm = document.getElementById('btnModalConfirm');
+
+        // ============ CUSTOM MODAL LOGIKA ============
+        function showModal(title, text, isConfirm) {
+            return new Promise((resolve) => {
+                modalTitle.innerHTML = title;
+                modalText.innerHTML = text;
+                modalOverlay.classList.remove('hide');
+
+                if (isConfirm) {
+                    btnModalCancel.style.display = 'flex';
+                    btnModalConfirm.innerHTML = 'Potvrdi';
+                    btnModalConfirm.className = 'btn btn-home';
+                } else {
+                    btnModalCancel.style.display = 'none';
+                    btnModalConfirm.innerHTML = 'U redu';
+                    btnModalConfirm.className = 'btn btn-home';
+                }
+
+                const cleanup = () => {
+                    modalOverlay.classList.add('hide');
+                    btnModalConfirm.onclick = null;
+                    btnModalCancel.onclick = null;
+                };
+
+                btnModalConfirm.onclick = () => {
+                    cleanup();
+                    resolve(true);
+                };
+
+                btnModalCancel.onclick = () => {
+                    cleanup();
+                    resolve(false);
+                };
+            });
+        }
+
+        // ============ LOCAL STORAGE ============
+        function saveData() {
+            const data = { homePoints, awayPoints, weekNumber, history, plaviPlayers, crveniPlayers, lastAction };
+            localStorage.setItem('jkpParkingServisData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('jkpParkingServisData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                homePoints = data.homePoints || 0;
+                awayPoints = data.awayPoints || 0;
+                weekNumber = data.weekNumber || 1;
+                history = data.history || [];
+                plaviPlayers = data.plaviPlayers || [];
+                crveniPlayers = data.crveniPlayers || [];
+                lastAction = data.lastAction || null;
+            }
+            refreshAll();
+        }
+
+        function refreshAll() {
+            updateDisplay();
+            renderHistory();
+            renderPlayers();
+            updatePlayerTotals();
+            updateUndoButton();
+        }
+
+        // ============ AKCIJE ============
+        function addWin(team) {
+            const prevState = { homePoints, awayPoints, weekNumber, history: JSON.parse(JSON.stringify(history)) };
+            
+            if (team === 'home') {
+                homePoints += 3;
+                history.unshift({ type: 'home', text: `PLAVI pobeđuju! (+3 boda)` });
+                lastResult.innerHTML = '<i class="fas fa-check-circle"></i> <span style="color:#2196F3;">PLAVI</span> pobeđuju! <span style="color:#4caf50;">+3 boda</span>';
+            } else {
+                awayPoints += 3;
+                history.unshift({ type: 'away', text: `CRVENI pobeđuju! (+3 boda)` });
+                lastResult.innerHTML = '<i class="fas fa-check-circle"></i> <span style="color:#f44336;">CRVENI</span> pobeđuju! <span style="color:#4caf50;">+3 boda</span>';
+            }
+            
+            weekNumber++;
+            lastAction = { action: 'win', team, prevState };
+            
+            refreshAll();
+            saveData();
+            animatePoints(team);
+        }
+
+        function addDraw() {
+            const prevState = { homePoints, awayPoints, weekNumber, history: JSON.parse(JSON.stringify(history)) };
+            
+            homePoints += 1;
+            awayPoints += 1;
+            history.unshift({ type: 'draw', text: `Nerešeno! (+1 bod svakom)` });
+            lastResult.innerHTML = '<i class="fas fa-handshake"></i> <span style="color:#ff9800;">Nerešeno!</span> Oba tima dobijaju po 1 bod';
+            weekNumber++;
+            lastAction = { action: 'draw', prevState };
+            
+            refreshAll();
+            saveData();
+            animatePoints('both');
+        }
+
+        async function undoLast() {
+            if (!lastAction) return;
+            
+            const confirmed = await showModal(
+                '<i class="fas fa-undo"></i> Poništavanje', 
+                'Da li ste sigurni da želite da poništite zadnje kolo?', 
+                true
+            );
+
+            if (confirmed) {
+                const prev = lastAction.prevState;
+                homePoints = prev.homePoints;
+                awayPoints = prev.awayPoints;
+                weekNumber = prev.weekNumber;
+                history = prev.history;
+                lastAction = null;
+                
+                lastResult.innerHTML = '<i class="fas fa-undo"></i> Zadnje kolo je poništeno';
+                refreshAll();
+                saveData();
+            }
+        }
+
+        async function resetAll() {
+            const confirmed = await showModal(
+                '<i class="fas fa-exclamation-triangle" style="color: #f44336;"></i> Reset Sezone', 
+                'Da li ste sigurni da želite da resetujete celu sezonu? <b>Svi podaci će biti obrisani!</b>', 
+                true
+            );
+
+            if (confirmed) {
+                homePoints = 0;
+                awayPoints = 0;
+                weekNumber = 1;
+                history = [];
+                plaviPlayers = [];
+                crveniPlayers = [];
+                lastAction = null;
+                lastResult.innerHTML = '<i class="fas fa-flag-checkered"></i> Nova sezona je počela! Srećno!';
+                refreshAll();
+                saveData();
+            }
+        }
+
+        // ============ IGRAČI ============
+        async function addPlayer(event, team) {
+            event.preventDefault();
+            
+            const inputId = team === 'plavi' ? 'plaviPlayerInput' : 'crveniPlayerInput';
+            const input = document.getElementById(inputId);
+            const name = input.value.trim();
+            
+            if (name === '') {
+                await showModal('<i class="fas fa-info-circle"></i> Greška', 'Molimo vas unesite ime igrača!', false);
+                return;
+            }
+            
+            const playerArray = team === 'plavi' ? plaviPlayers : crveniPlayers;
+            const teamName = team === 'plavi' ? 'PLAVOM' : 'CRVENOM';
+            
+            if (playerArray.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                await showModal('<i class="fas fa-info-circle"></i> Upozorenje', `Igrač sa imenom <b>${name}</b> već postoji u ${teamName} timu!`, false);
+                return;
+            }
+            
+            playerArray.push({ name: name, points: 0 });
+            input.value = '';
+            input.focus();
+            
+            refreshAll();
+            saveData();
+        }
+
+        function addPlayerPoint(team, index) {
+            const playerArray = team === 'plavi' ? plaviPlayers : crveniPlayers;
+            playerArray[index].points += 1;
+            refreshAll();
+            saveData();
+        }
+
+        function removePlayerPoint(team, index) {
+            const playerArray = team === 'plavi' ? plaviPlayers : crveniPlayers;
+            if (playerArray[index].points > 0) {
+                playerArray[index].points -= 1;
+            }
+            refreshAll();
+            saveData();
+        }
+
+        async function deletePlayer(team, index) {
+            const playerArray = team === 'plavi' ? plaviPlayers : crveniPlayers;
+            const playerName = playerArray[index].name;
+            
+            const confirmed = await showModal(
+                '<i class="fas fa-trash-alt"></i> Brisanje igrača', 
+                `Da li ste sigurni da želite da obrišete igrača <b>${playerName}</b>?`, 
+                true
+            );
+
+            if (confirmed) {
+                playerArray.splice(index, 1);
+                refreshAll();
+                saveData();
+            }
+        }
+
+        // ============ PRIKAZ ============
+        function renderPlayers() {
+            const plaviList = document.getElementById('plaviPlayerList');
+            const crveniList = document.getElementById('crveniPlayerList');
+            
+            if (plaviPlayers.length === 0) {
+                plaviList.innerHTML = '<li class="empty-message">Nema dodatih igrača</li>';
+            } else {
+                plaviList.innerHTML = plaviPlayers.map((player, index) => `
+                    <li class="player-item">
+                        <span class="player-name">${player.name}</span>
+                        <span class="player-actions">
+                            <button class="icon-btn minus" onclick="removePlayerPoint('plavi', ${index})" title="Oduzmi gol">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <span class="player-points">${player.points} gol</span>
+                            <button class="icon-btn plus" onclick="addPlayerPoint('plavi', ${index})" title="Dodaj gol">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="icon-btn delete" onclick="deletePlayer('plavi', ${index})" title="Obriši igrača">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </span>
+                    </li>
+                `).join('');
+            }
+            
+            if (crveniPlayers.length === 0) {
+                crveniList.innerHTML = '<li class="empty-message">Nema dodatih igrača</li>';
+            } else {
+                crveniList.innerHTML = crveniPlayers.map((player, index) => `
+                    <li class="player-item">
+                        <span class="player-name">${player.name}</span>
+                        <span class="player-actions">
+                            <button class="icon-btn minus" onclick="removePlayerPoint('crveni', ${index})" title="Oduzmi gol">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <span class="player-points">${player.points} gol</span>
+                            <button class="icon-btn plus" onclick="addPlayerPoint('crveni', ${index})" title="Dodaj gol">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="icon-btn delete" onclick="deletePlayer('crveni', ${index})" title="Obriši igrača">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </span>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function updatePlayerTotals() {
+            const plaviTotal = plaviPlayers.reduce((sum, p) => sum + p.points, 0);
+            const crveniTotal = crveniPlayers.reduce((sum, p) => sum + p.points, 0);
+            
+            document.getElementById('plaviTotal').innerHTML = `<i class="fas fa-futbol"></i> Ukupno: ${plaviTotal} golova`;
+            document.getElementById('crveniTotal').innerHTML = `<i class="fas fa-futbol"></i> Ukupno: ${crveniTotal} golova`;
+        }
+
+        function updateDisplay() {
+            homePointsEl.textContent = homePoints;
+            awayPointsEl.textContent = awayPoints;
+            weekDisplay.innerHTML = `<i class="far fa-calendar-alt"></i> KOLO ${weekNumber}`;
+        }
+
+        function updateUndoButton() {
+            btnUndo.disabled = !lastAction;
+        }
+
+        function animatePoints(team) {
+            if (team === 'home' || team === 'both') {
+                homePointsEl.style.transform = 'scale(1.3)';
+                homePointsEl.style.transition = 'transform 0.15s ease';
+                setTimeout(() => { homePointsEl.style.transform = 'scale(1)'; }, 150);
+            }
+            if (team === 'away' || team === 'both') {
+                awayPointsEl.style.transform = 'scale(1.3)';
+                awayPointsEl.style.transition = 'transform 0.15s ease';
+                setTimeout(() => { awayPointsEl.style.transform = 'scale(1)'; }, 150);
+            }
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = '<li class="history-item" style="opacity: 0.6;"><i class="fas fa-inbox"></i> Još nema odigranih kola</li>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map((item, index) => {
+                const koloNum = weekNumber - 1 - index;
+                let icon = '<i class="fas fa-futbol"></i>';
+                if (item.type === 'draw') icon = '<i class="fas fa-handshake"></i>';
+                return `<li class="history-item">
+                    <span><i class="far fa-calendar-alt"></i> Kolo ${koloNum}</span>
+                    <span>${icon} ${item.text}</span>
+                </li>`;
+            }).join('');
+        }
+
+        // ============ INICIJALIZACIJA ============
+        loadData();
+    </script>
+</body>
+</html>
